@@ -1,7 +1,3 @@
-# iris_full.py
-# Iris classification: compare models, evaluate, visualize, save best model
-# Author: V Rithik Roshan
-
 import os
 import numpy as np
 import pandas as pd
@@ -90,33 +86,25 @@ def plot_confusion(cm, target_names, title, filename):
     print(f"Saved confusion matrix to {outpath}")
 
 def main():
-    # Load data
     X, y, feature_names, target_names = load_data()
     df = df_from_data(X, y, feature_names, target_names)
     print("Dataset preview:")
     print(df.head())
 
-    # Train-test split (stratify keeps class balance)
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
-    # Train and compare models
     results = train_and_compare(X_train, y_train, X_test, y_test)
-
-    # Pick best model by accuracy (tie-breaker: first encountered)
     best_name = max(results.keys(), key=lambda k: results[k]["accuracy"])
     best_model = results[best_name]["model"]
     best_acc = results[best_name]["accuracy"]
     print(f"\nBest model: {best_name} (accuracy={round(best_acc,4)})")
 
-    # Save best model
     best_path = os.path.join(MODEL_DIR, f"best_model_{best_name}.joblib")
     joblib.dump(best_model, best_path)
     print(f"Saved best model to {best_path}")
 
-    # Visualizations
     plot_pca(X, y, target_names, model=best_model, filename=f"pca_{best_name}.png")
 
-    # Confusion matrices for each model
     for name, info in results.items():
         cm = confusion_matrix(y_test, info["y_pred"])
         plot_confusion(cm, target_names, f"{name} - Confusion Matrix", f"confusion_{name}.png")
